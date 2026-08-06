@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Weekly Planner" />
+<title>Rajib's Weekly Routine Planner</title>
+<style>
+:root{
+  --navy:#123a69; --ink:#17324d; --muted:#6d7d8b; --paper:#f7f3ea;
+  --coles:#d8c4f2; --uber:#ffe283; --study:#b9dcfb; --sleep:#cce9bd;
+  --rest:#d9dde2; --meal:#ffc7d1; --mind:#bfe9e5; --personal:#ffeab8;
+  --clean:#e7d9b7; --white:#fff; --line:#cbd5df;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e7edf3;color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}
+.toolbar{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;justify-content:center;padding:12px;background:rgba(18,58,105,.96);box-shadow:0 2px 10px #0002}
+.toolbar button{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:#fff;color:var(--navy)}
+.toolbar .secondary{background:#dbe8f6}
+.page{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:12mm;box-shadow:0 8px 28px #16324f22;page-break-after:always}
+.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--navy);padding-bottom:10px;margin-bottom:12px}
+.day-title{font-size:31px;font-weight:900;letter-spacing:.7px;color:var(--navy);margin:0}
+.subtitle{margin:3px 0 0;color:var(--muted);font-style:italic}
+.datebox{border:2px solid var(--navy);border-radius:12px;padding:8px 12px;min-width:150px;text-align:center;font-weight:800}
+.layout{display:grid;grid-template-columns:1.62fr .78fr;gap:12px}
+.timeline-card,.side-card,.legend-card{border:1.5px solid #b9c7d5;border-radius:14px;overflow:hidden;background:#fff}
+.card-title{background:var(--navy);color:#fff;padding:8px 12px;font-weight:900;letter-spacing:.4px}
+.timeline{display:grid;grid-template-columns:72px 1fr;position:relative}
+.hour{height:29px;border-bottom:1px solid #e4eaf0;padding:6px 8px;font-size:11px;font-weight:700;color:#53687a;background:#fbfcfd}
+.slot{height:29px;border-bottom:1px solid #e4eaf0;position:relative;background:#fff}
+.event{position:absolute;left:5px;right:5px;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;overflow:hidden;border:1px solid #0001;display:flex;align-items:center;gap:6px;box-shadow:0 1px 2px #0001}
+.event small{display:block;font-weight:600;opacity:.8}.event.compact{padding:1px 6px;font-size:9px;line-height:1.05}.event.compact small{display:none}
+.coles{background:var(--coles)} .uber{background:var(--uber)} .study{background:var(--study)} .sleep{background:var(--sleep)}
+.rest{background:var(--rest)} .meal{background:var(--meal)} .mind{background:var(--mind)} .personal{background:var(--personal)} .clean{background:var(--clean)}
+.side{display:flex;flex-direction:column;gap:10px}
+.side-card{padding-bottom:10px}
+.side-card h3{margin:0;background:#edf3f9;color:var(--navy);padding:8px 10px;font-size:14px;border-bottom:1px solid var(--line)}
+.checklist{padding:8px 10px;display:grid;gap:7px}
+.checkrow{display:flex;gap:8px;align-items:flex-start;font-size:12px;font-weight:650}
+.checkrow input{margin-top:2px;width:16px;height:16px;accent-color:var(--navy)}
+.lines{padding:8px 10px}
+.line{border-bottom:1px solid #aebdca;height:27px}
+.track{padding:9px 10px;display:grid;gap:8px}
+.dots{display:flex;gap:7px;flex-wrap:wrap}
+.dot{width:20px;height:20px;border:1.6px solid var(--navy);border-radius:50%;display:grid;place-items:center;cursor:pointer;font-size:13px;color:transparent;user-select:none}
+.dot.on{background:var(--navy);color:#fff}
+.footer-note{margin-top:12px;background:linear-gradient(90deg,#0e315b,#184e83);color:#fff;border-radius:12px;padding:10px 14px;text-align:center;font-weight:900;letter-spacing:.4px}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:750}
+.swatch{width:20px;height:14px;border-radius:4px;border:1px solid #0001}
+.weekly-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:12px}
+.week-box{border:1.5px solid #b9c7d5;border-radius:14px;overflow:hidden}
+.week-box h3{margin:0;background:var(--navy);color:white;padding:9px 12px}
+.week-box .content{padding:10px 12px}
+@media print{
+  body{background:#fff}
+  .toolbar{display:none}
+  .page{margin:0;box-shadow:none;width:210mm;min-height:297mm;page-break-after:always}
+  .dot{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+@media(max-width:900px){.page{width:100%;min-height:auto;margin:0;padding:18px}.layout{grid-template-columns:1fr}.toolbar{position:static}.legend{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button><button class="secondary" onclick="resetPlanner()">Reset checkboxes</button></div>
+<div id="app"></div>
+<script>
+const colors = {Coles:'coles',Uber:'uber',Study:'study',Sleep:'sleep',Rest:'rest',Meal:'meal',Mind:'mind',Personal:'personal',Cleaning:'clean'};
+const days = [
+ {name:'MONDAY', motto:'Plan your work and work your plan.', events:[
+   ['00:00','09:00','Sleep','Sleep continued from Sunday night'],
+   ['09:00','14:00','Study','Main study block - lectures, assessment and case work'],
+   ['14:00','21:00','Sleep','Main sleep'],
+   ['21:00','22:00','Cleaning','Clean toilets and household cleaning'],
+   ['22:00','23:00','Personal','Leave home and travel to Coles'],
+   ['23:00','24:00','Coles','Coles Nightfill'] ], checklist:['Complete Monday study block','Clean toilets','Prepare work bag','Leave home by 10:00 PM','Protect 7 hours sleep']},
+ {name:'TUESDAY', motto:'Discipline today, freedom tomorrow.', events:[
+   ['00:00','04:00','Coles','Coles Nightfill'],['04:00','05:00','Rest','Rest in car'],['05:00','06:00','Rest','Nap in car'],
+   ['06:00','12:00','Uber','Uber driving - mostly city'],['12:00','13:00','Personal','Drive home'],['13:00','14:00','Mind','Shower 1:00-1:15 PM; meditation 1:15-1:30 PM; last meal 1:30 PM'],['14:00','21:00','Sleep','Main sleep'],
+   ['21:00','22:00','Study','Financial Counselling study'],['22:00','23:00','Personal','Leave home and travel to Coles'],['23:00','24:00','Coles','Coles Nightfill'] ], checklist:['Uber 6:00 AM-12:00 PM','Shower','Meditate','Last meal at 1:30 PM','Study 9:00-10:00 PM','Leave home by 10:00 PM']},
+ {name:'WEDNESDAY', motto:'Stay focused and keep moving forward.', events:[
+   ['00:00','04:00','Coles','Coles Nightfill'],['04:00','05:00','Rest','Rest in car'],['05:00','06:00','Rest','Nap in car'],
+   ['06:00','12:00','Uber','Uber driving - mostly city'],['12:00','13:00','Personal','Drive home'],['13:00','14:00','Mind','Shower 1:00-1:15 PM; meditation 1:15-1:30 PM; last meal 1:30 PM'],['14:00','21:00','Sleep','Main sleep'],
+   ['21:00','22:00','Study','Financial Counselling study'],['22:00','23:00','Personal','Leave home and travel to Coles'],['23:00','24:00','Coles','Coles Nightfill'] ], checklist:['Uber 6:00 AM-12:00 PM','Shower','Meditate','Last meal at 1:30 PM','Study 9:00-10:00 PM','Leave home by 10:00 PM']},
+ {name:'THURSDAY', motto:'Consistency is the key to success.', events:[
+   ['00:00','04:00','Coles','Coles Nightfill'],['04:00','05:00','Rest','Rest in car'],['05:00','06:00','Rest','Nap in car'],
+   ['06:00','12:00','Uber','Uber driving - mostly city'],['12:00','13:00','Personal','Drive home'],['13:00','14:00','Mind','Shower 1:00-1:15 PM; meditation 1:15-1:30 PM; last meal 1:30 PM'],['14:00','21:00','Sleep','Main sleep'],
+   ['21:00','22:00','Study','Financial Counselling study'],['22:00','23:00','Personal','Leave home and travel to Coles'],['23:00','24:00','Coles','Coles Nightfill'] ], checklist:['Uber 6:00 AM-12:00 PM','Shower','Meditate','Last meal at 1:30 PM','Study 9:00-10:00 PM','Leave home by 10:00 PM']},
+ {name:'FRIDAY', motto:'Make today count, then recover well.', events:[
+   ['00:00','04:00','Coles','Coles Nightfill'],['04:00','05:00','Rest','Rest in car'],['05:00','06:00','Rest','Nap in car'],
+   ['06:00','21:00','Uber','Uber driving - long day'],['21:00','22:00','Personal','Drive home'],['22:00','24:00','Sleep','Sleep and recovery'] ], checklist:['Finish Coles shift','Rest safely in car','Uber long day','Drive home','No study','Sleep after returning home']},
+ {name:'SATURDAY', motto:'Rest, recharge and reconnect.', events:[
+   ['00:00','09:00','Sleep','Sleep and recovery'],['09:00','12:00','Personal','Family time / personal errands'],['12:00','14:00','Meal','Meal and household tasks'],
+   ['14:00','17:00','Personal','Free time'],['17:00','19:00','Mind','Walk, light exercise or relaxation'],['19:00','24:00','Personal','Family, movie or leisure - no study'] ], checklist:['Recover from work week','Family time','Light movement','Household tasks','No study','Prepare anything needed for Sunday']},
+ {name:'SUNDAY', motto:'Prepare today for a better tomorrow.', events:[
+   ['00:00','09:00','Sleep','Sleep and recovery'],['09:00','12:00','Personal','Family and personal time'],['12:00','15:00','Meal','Meal preparation and household planning'],
+   ['15:00','18:00','Rest','Relax and mental reset'],['18:00','20:00','Personal','Prepare clothes, car and work items'],['20:00','24:00','Sleep','Early rest for Monday'] ], checklist:['Plan the week','Meal preparation','Organise work items','Family time','No study','Early rest']}
+];
+function mins(t){let [h,m]=t.split(':').map(Number);return h*60+m}
+function timeLabel(h){if(h===0)return '12 AM'; if(h<12)return h+' AM'; if(h===12)return '12 PM'; return (h-12)+' PM'}
+function mondayOf(d){d=new Date(d);let day=d.getDay();let diff=(day===0?-6:1-day);d.setDate(d.getDate()+diff);d.setHours(0,0,0,0);return d}
+function fmtDate(d){return d.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})}
+const weekStart = mondayOf(new Date());
+const weekDates = [0,1,2,3,4,5,6].map(i=>{let d=new Date(weekStart);d.setDate(weekStart.getDate()+i);return d});
+function renderDay(day,idx){
+ let rows=''; for(let h=0;h<24;h++) rows += `<div class="hour">${timeLabel(h)}</div><div class="slot" data-hour="${h}"></div>`;
+ let events=day.events.map((e,i)=>{let s=mins(e[0]), en=mins(e[1]); let top=(s/60)*29; let height=Math.max(((en-s)/60)*29-2,18); let cls=colors[e[2]], compact=height<25?' compact':''; let label=height<25?`${e[0]} ${e[3]}`:`${e[0]}-${e[1]}<small>${e[3]}</small>`; return `<div class="event ${cls}${compact}" style="top:${top}px;height:${height}px"><span>${label}</span></div>`}).join('');
+ let checks=day.checklist.map((x,j)=>`<label class="checkrow"><input type="checkbox" data-key="${idx}-c-${j}"><span>${x}</span></label>`).join('');
+ let isToday = new Date().toDateString()===weekDates[idx].toDateString();
+ return `<section class="page"><div class="header"><div><h1 class="day-title">${day.name}${isToday?' <span style=\"font-size:13px;color:#c0392b;vertical-align:middle\">&#9679; TODAY</span>':''}</h1><p class="subtitle">${day.motto}</p></div><div class="datebox">DATE: ${fmtDate(weekDates[idx])}</div></div>
+ <div class="layout"><div class="timeline-card"><div class="card-title">24-HOUR TIMELINE</div><div style="position:relative"><div class="timeline">${rows}</div>${events}</div></div>
+ <div class="side"><div class="side-card"><h3>TODAY'S CHECKLIST</h3><div class="checklist">${checks}</div></div>
+ <div class="side-card"><h3>TOP 3 PRIORITIES</h3><div class="lines"><div class="line">1.</div><div class="line">2.</div><div class="line">3.</div></div></div>
+ <div class="side-card"><h3>NOTES & REMINDERS</h3><div class="lines">${'<div class="line"></div>'.repeat(7)}</div></div>
+ <div class="side-card"><h3>DAILY TRACKERS</h3><div class="track"><b>Water</b><div class="dots">${[0,1,2,3,4,5].map(n=>`<span class="dot" data-key="${idx}-w-${n}">✓</span>`).join('')}</div><b>Sleep quality</b><div class="dots">${[0,1,2,3,4].map(n=>`<span class="dot" data-key="${idx}-s-${n}">★</span>`).join('')}</div></div></div></div></div>
+ <div class="footer-note">SMALL DAILY IMPROVEMENTS LEAD TO BIG LONG-TERM RESULTS.</div></section>`
+}
+const weeklyGoals = ['Complete all four Coles shifts','Meet Uber income target','Complete Monday 5-hour study block','Study Tuesday-Thursday 9:00-10:00 PM','Protect main sleep from 2:00-9:00 PM','Meditate daily Tuesday-Thursday','Keep last meal at 1:30 PM on workdays'];
+function weeklyTotals(){
+ let totals={};
+ days.forEach(day=>day.events.forEach(e=>{let h=(mins(e[1])-mins(e[0]))/60; totals[e[2]]=(totals[e[2]]||0)+h}));
+ let work=(totals['Coles']||0)+(totals['Uber']||0);
+ let study=totals['Study']||0;
+ let sleep=(totals['Sleep']||0)+(totals['Rest']||0);
+ let avgSleep=(sleep/7).toFixed(1);
+ return {totals,work,study,sleep,avgSleep};
+}
+function renderSummary(){
+ let t=weeklyTotals();
+ return `<section class="page"><div class="header"><div><h1 class="day-title">WEEKLY DASHBOARD</h1><p class="subtitle">Work, study, health and recovery in one place.</p></div><div class="datebox">WEEK OF: ${fmtDate(weekDates[0])} - ${fmtDate(weekDates[6])}</div></div>
+<div class="legend-card"><div class="card-title">COLOUR GUIDE</div><div class="legend">
+${[['Coles','coles'],['Uber','uber'],['Study','study'],['Sleep','sleep'],['Rest / Nap','rest'],['Meals','meal'],['Meditation / Shower','mind'],['Personal / Travel','personal'],['Cleaning','clean']].map(x=>`<div class="legend-item"><span class="swatch ${x[1]}"></span>${x[0]}</div>`).join('')}</div></div>
+<div class="week-box" style="margin-top:12px"><h3>WEEKLY HOURS SUMMARY</h3><div class="content">
+<div class="legend" style="grid-template-columns:repeat(3,1fr)">
+<div class="legend-item"><b>${t.work.toFixed(1)}h</b>&nbsp;total work (Coles + Uber)</div>
+<div class="legend-item"><b>${t.study.toFixed(1)}h</b>&nbsp;total study</div>
+<div class="legend-item"><b>${t.sleep.toFixed(1)}h</b>&nbsp;total sleep + rest (avg ${t.avgSleep}h/day)</div>
+</div></div></div>
+
+<div id="autoReport"></div>
+<div class="weekly-grid"><div class="week-box"><h3>WEEKLY GOALS</h3><div class="content checklist">${weeklyGoals.map((x,i)=>`<label class="checkrow"><input type="checkbox" data-key="wg-${i}"><span>${x}</span></label>`).join('')}</div></div>
+<div class="week-box"><h3>IMPORTANT REMINDERS</h3><div class="content"><p>• Stay hydrated throughout Uber shifts.</p><p>• Rest safely in the car before driving.</p><p>• No study Friday, Saturday or Sunday.</p><p>• Monday 9:00-10:00 PM is cleaning, not study.</p></div></div>
+<div class="week-box"><h3>WEEKLY REVIEW</h3><div class="content"><b>What went well?</b>${'<div class="line"></div>'.repeat(3)}<br><b>What can improve?</b>${'<div class="line"></div>'.repeat(3)}<br><b>My focus next week:</b>${'<div class="line"></div>'.repeat(3)}</div></div>
+<div class="week-box"><h3>WEEKLY NOTES</h3><div class="content">${'<div class="line"></div>'.repeat(12)}</div></div></div>
+<div class="footer-note">STAY DISCIPLINED. BE PATIENT. YOUR FUTURE SELF IS COUNTING ON YOU.</div></section>`}
+document.getElementById('app').innerHTML=days.map(renderDay).join('')+renderSummary();
+function renderReport(){
+ let el = document.getElementById('autoReport'); if(!el) return;
+ let dayStats = days.map((day,idx)=>{
+   let total = day.checklist.length;
+   let done = day.checklist.filter((_,j)=>localStorage.getItem(`${idx}-c-${j}`)==='1').length;
+   return {name:day.name, done, total};
+ });
+ let itemsTotal = dayStats.reduce((a,d)=>a+d.total,0);
+ let itemsDone = dayStats.reduce((a,d)=>a+d.done,0);
+ let fullDays = dayStats.filter(d=>d.total>0 && d.done===d.total).length;
+ let wgDone = weeklyGoals.filter((_,i)=>localStorage.getItem(`wg-${i}`)==='1').length;
+ let pct = itemsTotal? Math.round(itemsDone/itemsTotal*100) : 0;
+ let wgPct = weeklyGoals.length? Math.round(wgDone/weeklyGoals.length*100) : 0;
+ el.innerHTML = `<div class="week-box" style="margin-bottom:14px"><h3>AUTO WEEKLY REPORT <span style="font-weight:400;font-size:11px">(updates live as you tick boxes)</span></h3><div class="content">
+  <div class="legend" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px">
+   <div class="legend-item"><b>${itemsDone}/${itemsTotal}</b>&nbsp;daily checklist items done (${pct}%)</div>
+   <div class="legend-item"><b>${fullDays}/7</b>&nbsp;days fully completed</div>
+   <div class="legend-item"><b>${wgDone}/${weeklyGoals.length}</b>&nbsp;weekly goals met (${wgPct}%)</div>
+  </div>
+  <div class="checklist" style="padding:0">${dayStats.map(d=>`<div class="checkrow" style="justify-content:space-between"><span>${d.name}</span><span><b>${d.done}/${d.total}</b></span></div>`).join('')}</div>
+ </div></div>`;
+}
+function sync(){document.querySelectorAll('input[type=checkbox]').forEach(el=>{let k=el.dataset.key;el.checked=localStorage.getItem(k)==='1';el.addEventListener('change',()=>{localStorage.setItem(k,el.checked?'1':'0');renderReport()})});document.querySelectorAll('.dot').forEach(el=>{let k=el.dataset.key;if(localStorage.getItem(k)==='1')el.classList.add('on');el.onclick=()=>{el.classList.toggle('on');localStorage.setItem(k,el.classList.contains('on')?'1':'0')}});renderReport()}
+function resetPlanner(){if(confirm('Clear all saved checkboxes and trackers?')){localStorage.clear();location.reload()}}
+sync();
+</script>
+</body>
+</html>
